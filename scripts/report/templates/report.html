@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Keyword Analysis Report - {{ ctx.generated_at.strftime('%Y-%m-%d') }}{% endblock %}
+
+{% block content %}
+{# Header #}
+{% include 'components/header.html' %}
+
+{# Summary Dashboard #}
+{% include 'components/summary_cards.html' %}
+
+{# Agent Insights Section #}
+{% if ctx.insights %}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Key Insights</h2>
+        <span style="color: var(--color-text-muted); font-size: 13px;">{{ ctx.insights | length }} insights generated</span>
+    </div>
+    <div class="insights-grid">
+        {% for insight in ctx.insights %}
+        {% include 'components/insight_card.html' %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# Striking Distance Keywords #}
+{% if ctx.striking_distance %}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Striking Distance Keywords</h2>
+        <span style="color: var(--color-text-muted); font-size: 13px;">Positions 4-20 with high impressions</span>
+    </div>
+    <div class="table-controls">
+        <input type="text" class="search-input table-search" data-table="striking-table" placeholder="Search keywords...">
+    </div>
+    <div class="table-wrapper">
+        <table id="striking-table" class="sortable">
+            <thead>
+                <tr>
+                    <th>Keyword</th>
+                    <th>Cluster</th>
+                    <th>Impressions</th>
+                    <th>Position</th>
+                    <th>CTR</th>
+                    <th>Opportunity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kw in ctx.striking_distance %}
+                <tr class="data-row">
+                    <td>{{ kw.keyword }}</td>
+                    <td>{{ kw.cluster_name }}</td>
+                    <td data-value="{{ kw.impressions }}">{{ kw.impressions | format_number }}</td>
+                    <td data-value="{{ kw.avg_position }}">
+                        {{ kw.avg_position | round(1) }}
+                        <span class="badge badge-{{ kw.avg_position | position_tier }}">
+                            {% if kw.avg_position <= 10 %}Page 1{% elif kw.avg_position <= 20 %}Page 2{% else %}Deep{% endif %}
+                        </span>
+                    </td>
+                    <td data-value="{{ kw.ctr }}">{{ kw.ctr | format_percent }}</td>
+                    <td data-value="{{ kw.opportunity_score }}">
+                        <div class="score-bar">
+                            <span class="score-value">{{ kw.opportunity_score | round(1) }}</span>
+                            <div class="score-bar-track">
+                                <div class="score-bar-fill" style="width: {{ (kw.opportunity_score / 100 * 100) | round }}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{# CTR Gap Analysis #}
+{% if ctx.ctr_gaps %}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">CTR Optimization Opportunities</h2>
+        <span style="color: var(--color-text-muted); font-size: 13px;">Keywords with below-expected CTR</span>
+    </div>
+    <div class="table-controls">
+        <input type="text" class="search-input table-search" data-table="ctr-table" placeholder="Search keywords...">
+    </div>
+    <div class="table-wrapper">
+        <table id="ctr-table" class="sortable">
+            <thead>
+                <tr>
+                    <th>Keyword</th>
+                    <th>Position</th>
+                    <th>Impressions</th>
+                    <th>Actual CTR</th>
+                    <th>Gap</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kw in ctx.ctr_gaps %}
+                {% set expected_ctr = 0.30 if kw.avg_position <= 1 else (0.15 if kw.avg_position <= 3 else (0.08 if kw.avg_position <= 5 else 0.03)) %}
+                {% set ctr_gap = expected_ctr - kw.ctr %}
+                <tr class="data-row">
+                    <td>{{ kw.keyword }}</td>
+                    <td data-value="{{ kw.avg_position }}">{{ kw.avg_position | round(1) }}</td>
+                    <td data-value="{{ kw.impressions }}">{{ kw.impressions | format_number }}</td>
+                    <td data-value="{{ kw.ctr }}">
+                        <div class="ctr-comparison">
+                            <span>{{ kw.ctr | format_percent }}</span>
+                            <span class="ctr-expected">(expected {{ expected_ctr | format_percent }})</span>
+                        </div>
+                    </td>
+                    <td data-value="{{ ctr_gap }}">
+                        <span class="ctr-down">-{{ ctr_gap | format_percent }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{# Cluster Overview #}
+{% include 'components/cluster_table.html' %}
+
+{# Top Opportunities #}
+{% include 'components/keyword_table.html' %}
+
+{# Data Recommendations #}
+{% if ctx.additional_data_recommendations %}
+{% include 'components/recommendations.html' %}
+{% endif %}
+
+{# Footer #}
+<footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--color-border); text-align: center; color: var(--color-text-muted); font-size: 12px;">
+    <p>Generated by Keyword Analysis Pipeline</p>
+    <p>Report ID: {{ ctx.generated_at.strftime('%Y%m%d_%H%M%S') }}</p>
+</footer>
+{% endblock %}

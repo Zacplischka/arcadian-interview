@@ -1,0 +1,8 @@
+{# Report Header Component #}
+<header class="report-header">
+    <h1>Keyword Analysis Report</h1>
+    <div class="report-meta">
+        <span>Generated: {{ ctx.generated_at.strftime('%B %d, %Y at %H:%M') }}</span>
+        <span>Date Range: {{ ctx.date_range[0] }} to {{ ctx.date_range[1] }}</span>
+    </div>
+</header>

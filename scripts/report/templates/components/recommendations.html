@@ -1,0 +1,25 @@
+{# Recommendations Section Component #}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Additional Data Recommendations</h2>
+    </div>
+    <p style="color: var(--color-text-muted); margin-bottom: 16px;">
+        Connect these data sources to unlock deeper insights and more actionable recommendations.
+    </p>
+    <div class="cards-grid">
+        {% for rec in ctx.additional_data_recommendations %}
+        <div class="recommendation-card">
+            <h4>{{ rec.source }}</h4>
+            <p class="rec-description">{{ rec.description }}</p>
+            <div class="rec-details">
+                {% if rec.how_it_connects %}
+                <span class="rec-connection">{{ rec.how_it_connects }}</span>
+                {% endif %}
+                {% if rec.value_added %}
+                <span class="rec-value">{{ rec.value_added }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>

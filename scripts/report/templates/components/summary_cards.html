@@ -1,0 +1,28 @@
+{# Summary Dashboard Cards Component #}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Overview</h2>
+    </div>
+    <div class="cards-grid">
+        <div class="card">
+            <h3 class="card-title">Keywords Analyzed</h3>
+            <p class="card-value">{{ ctx.unique_keywords | format_number }}</p>
+            <p class="card-subtext">across {{ ctx.total_clusters }} clusters</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Total Impressions</h3>
+            <p class="card-value">{{ ctx.total_impressions | format_number }}</p>
+            <p class="card-subtext">{{ ctx.date_range[0] }} - {{ ctx.date_range[1] }}</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Quick Win Opportunities</h3>
+            <p class="card-value">{{ ctx.striking_distance | length }}</p>
+            <p class="card-subtext">in striking distance (pos 4-20)</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Total Clicks</h3>
+            <p class="card-value">{{ ctx.total_clicks | format_number }}</p>
+            <p class="card-subtext">from search traffic</p>
+        </div>
+    </div>
+</section>

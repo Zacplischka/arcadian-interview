@@ -1,0 +1,90 @@
+{# Top Opportunities Keyword Table Component #}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Top Opportunities</h2>
+    </div>
+    <div class="table-controls">
+        <input type="text" class="search-input table-search" data-table="keyword-table" placeholder="Search keywords...">
+    </div>
+    <div class="table-wrapper">
+        <table id="keyword-table" class="sortable">
+            <thead>
+                <tr>
+                    <th>Keyword</th>
+                    <th>Cluster</th>
+                    <th>Impressions</th>
+                    <th>Position</th>
+                    <th>CTR</th>
+                    <th>Opportunity Score</th>
+                    <th class="no-sort">Pages</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kw in ctx.top_opportunities %}
+                <tr class="data-row">
+                    <td>
+                        {% if kw.pages and kw.pages[0] %}
+                        <a href="{{ kw.pages[0] }}" target="_blank" style="color: var(--color-accent); text-decoration: none;">
+                            {{ kw.keyword }}
+                        </a>
+                        {% else %}
+                        {{ kw.keyword }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); margin-right: 6px;"></span>
+                        {{ kw.cluster_name }}
+                    </td>
+                    <td data-value="{{ kw.impressions }}">{{ kw.impressions | format_number }}</td>
+                    <td data-value="{{ kw.avg_position }}">
+                        {{ kw.avg_position | round(1) }}
+                        <span class="badge badge-{{ kw.avg_position | position_tier }}">
+                            {% if kw.avg_position <= 3 %}Top 3
+                            {% elif kw.avg_position <= 10 %}Page 1
+                            {% elif kw.avg_position <= 20 %}Page 2
+                            {% else %}Deep{% endif %}
+                        </span>
+                    </td>
+                    <td data-value="{{ kw.ctr }}">
+                        <div class="ctr-comparison">
+                            <span>{{ kw.ctr | format_percent }}</span>
+                            {% set expected_ctr = 0.30 if kw.avg_position <= 1 else (0.15 if kw.avg_position <= 3 else (0.08 if kw.avg_position <= 5 else 0.03)) %}
+                            {% if kw.ctr < expected_ctr %}
+                            <span class="ctr-down">▼</span>
+                            <span class="ctr-expected">(expected {{ expected_ctr | format_percent }})</span>
+                            {% elif kw.ctr > expected_ctr %}
+                            <span class="ctr-up">▲</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td data-value="{{ kw.opportunity_score }}">
+                        <div class="score-bar">
+                            <span class="score-value">{{ kw.opportunity_score | round(1) }}</span>
+                            <div class="score-bar-track">
+                                <div class="score-bar-fill" style="width: {{ (kw.opportunity_score / 100 * 100) | round }}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if kw.pages %}
+                        <details>
+                            <summary style="cursor: pointer; font-size: 12px;">{{ kw.pages | length }} page{% if kw.pages | length > 1 %}s{% endif %}</summary>
+                            <ul style="margin: 8px 0 0 0; padding-left: 16px; font-size: 11px;">
+                                {% for page in kw.pages[:5] %}
+                                <li><a href="{{ page }}" target="_blank" style="color: var(--color-accent);">{{ page | truncate(40) }}</a></li>
+                                {% endfor %}
+                                {% if kw.pages | length > 5 %}
+                                <li>... and {{ kw.pages | length - 5 }} more</li>
+                                {% endif %}
+                            </ul>
+                        </details>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

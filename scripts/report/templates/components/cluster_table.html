@@ -1,0 +1,74 @@
+{# Cluster Overview Table Component #}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Keyword Clusters</h2>
+    </div>
+    <div class="table-controls">
+        <input type="text" class="search-input table-search" data-table="cluster-table" placeholder="Search clusters...">
+    </div>
+    <div class="table-wrapper">
+        <table id="cluster-table" class="sortable">
+            <thead>
+                <tr>
+                    <th>Cluster Name</th>
+                    <th>Keywords</th>
+                    <th>Impressions</th>
+                    <th>Clicks</th>
+                    <th>Avg Position</th>
+                    <th>Avg CTR</th>
+                    <th>Opportunity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cluster in ctx.clusters %}
+                <tr class="data-row cluster-row" data-cluster-id="{{ cluster.cluster_id }}">
+                    <td>
+                        <span class="expand-icon">▶</span>
+                        {{ cluster.cluster_name }}
+                        {% if cluster.description %}
+                        <span title="{{ cluster.description }}" style="cursor: help; color: var(--color-text-muted);">ⓘ</span>
+                        {% endif %}
+                    </td>
+                    <td data-value="{{ cluster.keyword_count }}">{{ cluster.keyword_count }}</td>
+                    <td data-value="{{ cluster.total_impressions }}">{{ cluster.total_impressions | format_number }}</td>
+                    <td data-value="{{ cluster.total_clicks }}">{{ cluster.total_clicks | format_number }}</td>
+                    <td data-value="{{ cluster.avg_position }}">{{ cluster.avg_position | round(1) }}</td>
+                    <td data-value="{{ cluster.avg_ctr }}">{{ cluster.avg_ctr | format_percent }}</td>
+                    <td data-value="{{ cluster.avg_opportunity_score }}">
+                        <div class="score-bar">
+                            <span class="score-value">{{ cluster.avg_opportunity_score | round(1) }}</span>
+                            <div class="score-bar-track">
+                                <div class="score-bar-fill" style="width: {{ (cluster.avg_opportunity_score / 100 * 100) | round }}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="cluster-keywords hidden" id="keywords-{{ cluster.cluster_id }}">
+                    <td colspan="7">
+                        <table class="nested-table">
+                            <thead>
+                                <tr>
+                                    <th>Keyword</th>
+                                    <th>Impressions</th>
+                                    <th>Position</th>
+                                    <th>Opportunity Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for kw in cluster.top_keywords %}
+                                <tr>
+                                    <td>{{ kw if kw is string else kw.keyword }}</td>
+                                    <td>{{ kw.impressions | format_number if kw is mapping else '-' }}</td>
+                                    <td>{{ kw.avg_position | round(1) if kw is mapping else '-' }}</td>
+                                    <td>{{ kw.opportunity_score | round(1) if kw is mapping else '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

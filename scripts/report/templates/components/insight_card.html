@@ -1,0 +1,48 @@
+{# Single Insight Card Component #}
+{# Usage: {% include 'components/insight_card.html' with insight=insight %} #}
+<div class="insight-card insight-{{ insight.priority }}">
+    <div class="insight-header">
+        <span class="insight-category">{{ insight.category }}</span>
+        <span class="insight-priority {{ insight.priority }}">{{ insight.priority }}</span>
+    </div>
+    <h3>{{ insight.title }}</h3>
+    <div class="insight-body">
+        <div class="insight-section">
+            <h4>Observation</h4>
+            <p>{{ insight.observation }}</p>
+        </div>
+        <div class="insight-section">
+            <h4>Why It Matters</h4>
+            <p>{{ insight.why_it_matters }}</p>
+        </div>
+        <div class="insight-section">
+            <h4>Suggested Action</h4>
+            <p>{{ insight.suggested_action }}</p>
+            <button class="btn btn-secondary" onclick="copyAction(this)" data-action="{{ insight.suggested_action }}">
+                Copy Action
+            </button>
+        </div>
+    </div>
+    {% if insight.supporting_data %}
+    <div class="insight-data">
+        <details>
+            <summary>Supporting Data</summary>
+            <div style="margin-top: 8px; font-size: 12px;">
+                {% if insight.supporting_data.keywords %}
+                <p><strong>Keywords:</strong> {{ insight.supporting_data.keywords | join(', ') }}</p>
+                {% endif %}
+                {% if insight.supporting_data.clusters %}
+                <p><strong>Clusters:</strong> {{ insight.supporting_data.clusters | join(', ') }}</p>
+                {% endif %}
+                {% if insight.supporting_data.metrics %}
+                <p><strong>Metrics:</strong>
+                    {% for key, value in insight.supporting_data.metrics.items() %}
+                    {{ key }}: {{ value }}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+                {% endif %}
+            </div>
+        </details>
+    </div>
+    {% endif %}
+</div>
